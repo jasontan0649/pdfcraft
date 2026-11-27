@@ -490,6 +490,7 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens, kind: M
                 });
                 ui.label(tl!("Size"));
                 ui.add(egui::DragValue::new(&mut d.hf.font_size).range(4.0..=72.0).speed(0.5));
+                ui.add(widgets::checkbox(&mut d.hf.bold, tl!("Bold")));
                 ui.add(widgets::checkbox(&mut d.hf.underline, tl!("Underline")));
                 color_button(ui, &mut d.hf.color);
                 ui.add_space(16.0);
@@ -679,7 +680,13 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens, kind: M
                     };
                     // Courier previews in the monospaced UI face, the others proportional.
                     let size = (hf.font_size as f32 * s).max(5.0);
-                    let font = if hf.font == FontFamily::Courier { egui::FontId::monospace(size) } else { egui::FontId::proportional(size) };
+                    let font = if hf.bold {
+                        theme::semibold(size)
+                    } else if hf.font == FontFamily::Courier {
+                        egui::FontId::monospace(size)
+                    } else {
+                        egui::FontId::proportional(size)
+                    };
                     p.text(pos2(x, y), align, shown, font, rgb32(hf.color));
                 }
             }

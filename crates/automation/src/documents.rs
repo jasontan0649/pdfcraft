@@ -636,6 +636,7 @@ impl Automation {
                     }
                 };
                 hf.color = color("color", hf.color)?;
+                hf.bold = a.opt_bool("bold")?.unwrap_or(false);
                 if let Some(m) = a.get("margins").and_then(Value::as_array) {
                     let m: Vec<f64> = m.iter().filter_map(Value::as_f64).collect();
                     hf.margins = <[f64; 4]>::try_from(m).map_err(|_| ToolError::InvalidArgs("margins must be 4 numbers".into()))?;

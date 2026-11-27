@@ -91,6 +91,36 @@ fn header_and_footer_dialog_draws_in_the_chosen_face() {
 }
 
 #[test]
+fn bates_dialog_can_apply_bold_text() {
+    let mut h = harness();
+    assert!(h.state_mut().execute("edit.bates"));
+    h.run_steps(3);
+    assert!(!h.state().marks_draft.hf.bold, "bold is off by default");
+    h.get_by_label("Bold").click();
+    h.run_steps(2);
+    assert!(h.state().marks_draft.hf.bold);
+    h.get_by_label("OK").click();
+    h.run_steps(4);
+    assert_eq!(marks(&h), [MarkKind::HeaderFooter]);
+
+    let s = h.state();
+    let doc = pdfcraft_cos::Document::open(s.session.get(s.views[0].id).unwrap().bytes.clone()).unwrap();
+    let page = &pdfcraft_model::pages(&doc)[0];
+    let res = doc.resolve(page.dict.get(b"Resources").unwrap());
+    let fonts = doc.resolve(res.as_dict().unwrap().get(b"Font").unwrap()).as_dict().cloned().unwrap();
+    let face = doc.resolve(fonts.get(b"PCHelvB").expect("bold Helvetica is added")).as_dict().cloned().unwrap();
+    assert_eq!(face.name(b"BaseFont"), Some(&b"Helvetica-Bold"[..]));
+    assert!(
+        doc.scan_objects().any(|(_, object)| matches!(
+            &*object,
+            pdfcraft_cos::Object::Stream(stream)
+                if stream.decoded().is_ok_and(|bytes| bytes.windows(11).any(|window| window == b"(000001) Tj"))
+        )),
+        "the Bates number is drawn"
+    );
+}
+
+#[test]
 fn header_and_footer_dialog_can_shrink_the_page_content() {
     let mut h = harness();
     assert!(h.state_mut().execute("edit.bates"));

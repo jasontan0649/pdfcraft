@@ -101,11 +101,14 @@ fn add_header_footer_in_place(doc: &mut Document, pages: &[usize], hf: &HeaderFo
         // The page resource the face is added under: the usual name, unless the page already
         // draws another font by it, which must not change under the header.
         let preferred = match hf.font {
+            added::Family::Helvetica if hf.bold => "PCHelvB",
+            added::Family::Times if hf.bold => "PCTimesB",
+            added::Family::Courier if hf.bold => "PCCourB",
             added::Family::Helvetica => "PCHelv",
             added::Family::Times => "PCTimes",
             added::Family::Courier => "PCCour",
         };
-        let base = hf.font.base_font(false, false);
+        let base = hf.font.base_font(hf.bold, false);
         let resource = free_font_name(doc, &page_fonts(doc, page), preferred, base);
         let mut body: Vec<u8> = format!("BT\n/{resource} {} Tf\n{}\n", n(size), rgb(hf.color)).into_bytes();
         let mut current = None;
@@ -119,7 +122,7 @@ fn add_header_footer_in_place(doc: &mut Document, pages: &[usize], hf: &HeaderFo
             let line_h = size * 1.2;
             for (li, line) in lines.iter().enumerate() {
                 // Centred and right-aligned text is placed by its width in the chosen face.
-                let face = |s: &str, size: f64| hf.font.width(s, size, false, false);
+                let face = |s: &str, size: f64| hf.font.width(s, size, hf.bold, false);
                 let tw = thai_width(line, size, face);
                 let x = match slot % 3 {
                     0 => left,

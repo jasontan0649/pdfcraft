@@ -107,6 +107,7 @@ pub struct HeaderFooter {
     pub font: added::Family,
     pub font_size: f64,
     pub color: Rgb,
+    pub bold: bool,
     pub underline: bool,
     /// Margins in points: top, bottom, left, right (the text's distance from the page edges).
     pub margins: [f64; 4],
@@ -126,6 +127,7 @@ impl Default for HeaderFooter {
             font: added::Family::Helvetica,
             font_size: 8.0,
             color: [0.0; 3],
+            bold: false,
             underline: false,
             margins: [36.0, 36.0, 72.0, 72.0],
             start_number: 1,
